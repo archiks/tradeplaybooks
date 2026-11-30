@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Order confirmed | Garsabers</title>
+<title>Order | Garsabers</title>
 <meta name="robots" content="noindex">
 <style>
   body{margin:0;min-height:100vh;background:#0e1512;color:#eaf1ec;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
   .wrap{max-width:34rem;margin:0 auto;padding:28px 20px 56px}
   .top{display:flex;align-items:center;gap:10px;padding-bottom:22px;border-bottom:1px solid #ffffff14;margin-bottom:26px}
+  .top a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px}
   .mark{width:26px;height:26px;border-radius:7px;background:#c6f36a;color:#0e1512;display:grid;place-items:center;font-weight:800;font-size:15px}
   .brand{font-weight:700;letter-spacing:.02em}
   .badge{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
@@ -17,16 +18,24 @@
   .badge.pending .tick{background:#8a6a1f}
   h1{font-size:22px;line-height:1.3;margin:0;letter-spacing:-.01em}
   p.lead{margin:0 0 18px;color:#a9b8ae}
-  .card{background:#ffffff08;border:1px solid #ffffff14;border-radius:14px;padding:14px 18px;margin-bottom:16px}
-  .row{display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:14px}
+  .card{background:#ffffff08;border:1px solid #ffffff14;border-radius:14px;padding:6px 18px;margin-bottom:16px}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:14px}
   .row+.row{border-top:1px solid #ffffff0d}
-  .row span:last-child{color:#eaf1ec;font-variant-numeric:tabular-nums}
-  .row span:first-child{color:#a9b8ae}
-  .total{border-top:1px solid #ffffff1f;margin-top:6px;padding-top:12px;font-weight:700}
+  .thumb{width:42px;height:42px;border-radius:9px;background:#ffffff10;display:grid;place-items:center;flex:none}
+  .thumb svg{width:22px;height:22px;stroke:#c6f36a;fill:none;stroke-width:1.6}
+  .grow{flex:1;min-width:0}
+  .code{font-weight:700;letter-spacing:.02em}
+  .sub{display:block;color:#8b9a91;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .amt{font-variant-numeric:tabular-nums}
+  .total{border-top:1px solid #ffffff1f;margin-top:4px;padding:12px 0;font-weight:700}
   .meta{font-size:13px;color:#8b9a91;margin:0 0 18px}
   .btn{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border-radius:11px;background:#c6f36a;color:#0e1512;font-weight:700;text-decoration:none;font-size:15px}
-  .ghost{display:inline-block;color:#a9b8ae;font-size:13px;text-decoration:none;margin-top:14px}
+  .ghost{display:inline-block;color:#a9b8ae;font-size:13px;text-decoration:none;margin-top:16px;border-bottom:1px solid #ffffff2b;padding-bottom:1px}
+  dl.two{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:0}
+  dl.two dt{color:#8b9a91}
+  .h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8b9a91;margin:22px 0 8px}
   .foot{margin-top:30px;padding-top:16px;border-top:1px solid #ffffff14;font-size:12px;color:#7f8d85}
+  .foot a{color:#a9b8ae}
   .skel{height:14px;border-radius:6px;background:#ffffff10;margin:10px 0;animation:p 1.1s ease-in-out infinite}
   @keyframes p{50%{opacity:.45}}
   .hide{display:none!important}
@@ -34,7 +43,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><span class="mark">G</span><span class="brand">Garsabers</span></div>
+  <div class="top"><a href="https://www.garsabers.com/"><span class="mark">G</span><span class="brand">Garsabers</span></a></div>
 
   <div id="loading">
     <div class="skel" style="width:40%"></div>
@@ -50,11 +59,23 @@
     <p class="lead" id="lead"></p>
     <p class="meta" id="meta"></p>
     <div class="card" id="lines"></div>
-    <a class="btn" id="action" href="#"></a>
-    <a class="ghost" id="full" href="#">View the full order ↗</a>
+    <a class="btn" id="action" href="#" hidden></a>
+    <a class="ghost" id="full" href="#">View the full order →</a>
+
+    <div id="extra" class="hide">
+      <div class="h2">Delivery</div>
+      <div class="card" style="padding:14px 18px">
+        <dl class="two">
+          <dt>Name</dt><dd id="ad-name"></dd>
+          <dt>City</dt><dd id="ad-city"></dd>
+          <dt>Postcode</dt><dd id="ad-post"></dd>
+          <dt>Country</dt><dd id="ad-country"></dd>
+        </dl>
+      </div>
+    </div>
   </div>
 
-  <div class="foot">Questions? Reply to your confirmation email and a person answers.</div>
+  <div class="foot">Questions? Reply to your confirmation email and a person answers. <a href="https://www.garsabers.com/">Back to garsabers.com</a></div>
 </div>
 
 <script>
@@ -63,10 +84,10 @@
   var store = (q.get('s') || '').toLowerCase();
   var order = (q.get('o') || '').replace(/[^\w-]/g, '');
   var failed = q.get('p') === 'failed';
-  var loc = (q.get('l') || 'en').replace(/[^a-z-]/g, '').slice(0, 5);
+  var full = q.get('full') === '1';
 
-  /* RetaSet orders are rendered right here, so the recorded URL never leaves
-     this domain. Anything else (Alluvi) still bounces to its own page. */
+  /* RetaSet orders render here, so the recorded URL never leaves this domain.
+     Alluvi keeps its own thank-you page. */
   if (store !== 'rs' || !order) {
     location.replace(store === 'av' && order
       ? 'https://www.alluvi.es/thank-you.html?o=' + encodeURIComponent(order) + (failed ? '&failed=1' : '')
@@ -80,6 +101,8 @@
     catch (e) { return '€' + n; }
   }
 
+  var BOX = '<svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/></svg>';
+
   function render(o) {
     document.getElementById('loading').classList.add('hide');
     document.getElementById('view').classList.remove('hide');
@@ -91,35 +114,46 @@
       : failed ? 'Payment not completed' : 'Order #' + o.number + ' received';
     document.getElementById('lead').textContent = paid
       ? 'Your payment has been received and your order is being prepared. A confirmation has been sent to your email.'
-      : failed ? 'Nothing was charged. Your order is saved — you can pick the payment back up whenever you like.'
-      : 'Your order is saved and waiting for payment.';
+      : failed ? 'Nothing was charged. Your order is saved.'
+      : 'Waiting for payment to come through — this page updates by itself.';
     document.getElementById('meta').textContent = when + (when ? ' · ' : '') + (paid ? 'Paid' : 'Awaiting payment');
     if (!paid) document.getElementById('badge').classList.add('pending');
 
+    /* Codes only, like the payment page: the compound name is never shown. */
     var box = document.getElementById('lines');
     box.innerHTML = '';
     (o.items || []).forEach(function (i) {
       var r = document.createElement('div'); r.className = 'row';
-      var a = document.createElement('span'); a.textContent = i.quantity + ' × ' + i.title;
-      var b = document.createElement('span'); b.textContent = money(i.total);
-      r.appendChild(a); r.appendChild(b); box.appendChild(r);
+      var th = document.createElement('span'); th.className = 'thumb'; th.innerHTML = BOX;
+      var g = document.createElement('span'); g.className = 'grow';
+      var c = document.createElement('span'); c.className = 'code'; c.textContent = (i.code || 'Item') + ' × ' + i.quantity;
+      var s = document.createElement('span'); s.className = 'sub'; s.textContent = 'Box';
+      g.appendChild(c); g.appendChild(s);
+      var a = document.createElement('span'); a.className = 'amt'; a.textContent = money(i.total);
+      r.appendChild(th); r.appendChild(g); r.appendChild(a); box.appendChild(r);
     });
     var t = document.createElement('div'); t.className = 'row total';
-    var l = document.createElement('span'); l.textContent = 'Total';
-    var v = document.createElement('span'); v.textContent = money(o.total);
+    var l = document.createElement('span'); l.className = 'grow'; l.textContent = 'Total';
+    var v = document.createElement('span'); v.className = 'amt'; v.textContent = money(o.total);
     t.appendChild(l); t.appendChild(v); box.appendChild(t);
 
-    var action = document.getElementById('action');
-    var full = document.getElementById('full');
     if (paid) {
+      var action = document.getElementById('action');
+      action.hidden = false;
       action.textContent = 'Continue shopping';
       action.href = 'https://www.garsabers.com/';
-      full.href = 'https://www.retaset.com/' + loc + '/order/' + order + '/confirmed';
-    } else {
-      action.textContent = 'Complete the payment';
-      action.href = 'https://www.retaset.com/' + loc + '/order/' + order + '/confirmed';
-      full.href = action.href;
     }
+
+    if (full && o.address) {
+      document.getElementById('extra').classList.remove('hide');
+      document.getElementById('ad-name').textContent = o.address.name || '—';
+      document.getElementById('ad-city').textContent = o.address.city || '—';
+      document.getElementById('ad-post').textContent = o.address.postal_code || '—';
+      document.getElementById('ad-country').textContent = (o.address.country_code || '').toUpperCase();
+    }
+
+    document.getElementById('full').href = full ? '?' : '?full=1';
+    document.getElementById('full').textContent = full ? 'Hide the delivery details' : 'View the full order →';
   }
 
   function load() {
