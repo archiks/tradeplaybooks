@@ -10,29 +10,43 @@
   .w{text-align:center;padding:24px;max-width:26rem}
   .spin{width:22px;height:22px;border:2px solid #ffffff30;border-top-color:#c6f36a;border-radius:50%;margin:0 auto 14px;animation:s .8s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
-  a{color:#c6f36a}
 </style>
 </head>
 <body>
 <div class="w">
   <div class="spin" aria-hidden="true"></div>
   <p>Taking you back…</p>
-  <p id="fallback" hidden><a id="link" href="/">Continue</a></p>
 </div>
 <script>
+/* Short, readable bounce: /go/r?s=rs&o=<order>&p=card&l=lv
+   s = store (rs = RetaSet, av = Alluvi), o = order, p = outcome, l = locale.
+   A full ?u=https://… target is still accepted. */
 (function () {
-  var u = new URLSearchParams(location.search).get('u');
-  var ok = false;
+  var q = new URLSearchParams(location.search);
+  var target = null;
+
+  var u = q.get('u');
   if (u) {
     try {
       var d = new URL(u, location.href);
-      ok = d.protocol === 'https:' && /(^|\.)(alli?uvi\.es|retaset\.com|garsabers\.com)$/.test(d.hostname);
-    } catch (e) { ok = false; }
+      if (d.protocol === 'https:' && /(^|\.)(alli?uvi\.es|retaset\.com|garsabers\.com)$/.test(d.hostname)) target = d.href;
+    } catch (e) { /* ignore */ }
   }
-  if (ok) { location.replace(u); return; }
-  var box = document.getElementById('fallback');
-  box.hidden = false;
-  document.getElementById('link').href = u || '/';
+
+  if (!target) {
+    var store = (q.get('s') || '').toLowerCase();
+    var order = (q.get('o') || '').replace(/[^\w-]/g, '');
+    var failed = q.get('p') === 'failed';
+    var loc = (q.get('l') || 'en').replace(/[^a-z-]/g, '').slice(0, 5);
+
+    if (order && store === 'rs') {
+      target = 'https://www.retaset.com/' + loc + '/order/' + order + '/confirmed?pm=' + (failed ? 'card_failed' : 'card');
+    } else if (order && store === 'av') {
+      target = 'https://www.alluvi.es/thank-you.html?o=' + encodeURIComponent(order) + (failed ? '&failed=1' : '');
+    }
+  }
+
+  if (target) location.replace(target);
 })();
 </script>
 </body>
