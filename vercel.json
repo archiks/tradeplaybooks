@@ -13,6 +13,10 @@
   ],
   "rewrites": [
     {
+      "source": "/go/r",
+      "destination": "/go/r.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
