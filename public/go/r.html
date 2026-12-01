@@ -99,6 +99,11 @@
     ? { name: 'Alluvi', checkout: 'https://www.alluvi.es/thank-you.html?o=' + encodeURIComponent(order) + '&failed=1' }
     : { name: 'RetaSet', checkout: 'https://www.retaset.com/' + (q.get('l') || 'en') + '/order/' + order + '/confirmed?pm=card_failed' };
 
+  var forwarded = false;
+  var THANK_YOU = store === 'av'
+    ? 'https://www.alluvi.es/thank-you.html?o=' + encodeURIComponent(order)
+    : 'https://www.retaset.com/' + (q.get('l') || 'en') + '/order/' + order + '/confirmed?pm=card';
+
   var API = store === 'av'
     ? 'https://garsabers-production.up.railway.app/public/order?o=' + encodeURIComponent(order)
     : 'https://retaset-production.up.railway.app/public/order/' + encodeURIComponent(order);
@@ -127,6 +132,10 @@
     try { return new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(n || 0); }
     catch (e) { return '€' + n; }
   }
+
+  /* A live arrival from Stripe carries the resolved session id; a URL copied
+     from the logs still has the literal {CHECKOUT_SESSION_ID} placeholder. */
+  var fresh = /^cs_[A-Za-z0-9_]{10,}$/.test(q.get('cs') || '');
 
   var BOX = '<svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/></svg>';
 
@@ -164,6 +173,13 @@
     var l = document.createElement('span'); l.className = 'grow'; l.textContent = 'Total';
     var v = document.createElement('span'); v.className = 'amt'; v.textContent = money(o.total);
     t.appendChild(l); t.appendChild(v); box.appendChild(t);
+
+    /* Customer just paid: hand them to the shop's own thank-you page. The
+       receipt still renders underneath, so a copied link shows it. */
+    if (paid && fresh && !forwarded) {
+      forwarded = true;
+      setTimeout(function () { location.replace(THANK_YOU); }, 700);
+    }
 
     var action = document.getElementById('action');
     action.hidden = false;
