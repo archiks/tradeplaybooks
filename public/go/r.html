@@ -86,16 +86,30 @@
   var failed = q.get('p') === 'failed';
   var full = q.get('full') === '1';
 
-  /* RetaSet orders render here, so the recorded URL never leaves this domain.
-     Alluvi keeps its own thank-you page. */
-  if (store !== 'rs' || !order) {
-    location.replace(store === 'av' && order
-      ? 'https://www.alluvi.es/thank-you.html?o=' + encodeURIComponent(order) + (failed ? '&failed=1' : '')
-      : 'https://www.garsabers.com/');
+  /* Both shops render their receipt here, so the recorded URL never leaves this
+     domain. `rs` = RetaSet, `av` = Alluvi. */
+  if ((store !== 'rs' && store !== 'av') || !order) {
+    location.replace('https://www.garsabers.com/');
     return;
   }
 
-  var API = 'https://retaset-production.up.railway.app/public/order/' + encodeURIComponent(order);
+  var API = store === 'av'
+    ? 'https://garsabers-production.up.railway.app/public/order?o=' + encodeURIComponent(order)
+    : 'https://retaset-production.up.railway.app/public/order/' + encodeURIComponent(order);
+
+  function normalise(d) {
+    var o = d.order || {};
+    return {
+      number: o.number,
+      created_at: o.created_at,
+      total: o.total != null ? o.total : (o.totals || {}).total,
+      paid: o.paid != null ? !!o.paid : o.payment_state === 'paid',
+      address: o.address || null,
+      items: (o.items || []).map(function (i) {
+        return { code: i.code || 'Item', quantity: i.quantity, total: i.total };
+      }),
+    };
+  }
   function money(n) {
     try { return new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(n || 0); }
     catch (e) { return '€' + n; }
@@ -161,7 +175,7 @@
   function load() {
     fetch(API, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (d) { render(d.order); if (!d.order.paid) setTimeout(load, 4000); })
+      .then(function (d) { var o = normalise(d); render(o); if (!o.paid) setTimeout(load, 4000); })
       .catch(function () { setTimeout(load, 4000); });
   }
   load();
