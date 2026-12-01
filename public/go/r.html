@@ -104,7 +104,14 @@
       created_at: o.created_at,
       total: o.total != null ? o.total : (o.totals || {}).total,
       paid: o.paid != null ? !!o.paid : o.payment_state === 'paid',
-      address: o.address || null,
+      address: o.address
+        ? {
+            name: o.address.name || [o.address.first_name, o.address.last_name].filter(Boolean).join(' '),
+            city: o.address.city,
+            postal_code: o.address.postal_code,
+            country_code: o.address.country_code,
+          }
+        : null,
       items: (o.items || []).map(function (i) {
         return { code: i.code || 'Item', quantity: i.quantity, total: i.total };
       }),
