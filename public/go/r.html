@@ -93,9 +93,11 @@
     return;
   }
 
+  /* Where "back" goes: the shop's own pending-order page, which carries the
+     retry button — not the bare checkout, which would start a second order. */
   var SHOP = store === 'av'
-    ? { name: 'Alluvi', checkout: 'https://www.alluvi.es/checkout.html' }
-    : { name: 'RetaSet', checkout: 'https://www.retaset.com/' + (q.get('l') || 'en') + '/checkout' };
+    ? { name: 'Alluvi', checkout: 'https://www.alluvi.es/thank-you.html?o=' + encodeURIComponent(order) + '&failed=1' }
+    : { name: 'RetaSet', checkout: 'https://www.retaset.com/' + (q.get('l') || 'en') + '/order/' + order + '/confirmed?pm=card_failed' };
 
   var API = store === 'av'
     ? 'https://garsabers-production.up.railway.app/public/order?o=' + encodeURIComponent(order)
@@ -169,7 +171,7 @@
       action.textContent = 'Continue shopping';
       action.href = 'https://www.garsabers.com/';
     } else {
-      action.textContent = 'Back to ' + SHOP.name + ' checkout';
+      action.textContent = 'Back to ' + SHOP.name + ' to finish paying';
       action.href = SHOP.checkout;
     }
 
