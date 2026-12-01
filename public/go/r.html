@@ -100,6 +100,9 @@
     : { name: 'RetaSet', checkout: 'https://www.retaset.com/' + (q.get('l') || 'en') + '/order/' + order + '/confirmed?pm=card_failed' };
 
   var forwarded = false;
+  var CONFIRM = store === 'av'
+    ? 'https://garsabers-production.up.railway.app/stripe/confirm'
+    : 'https://retaset-production.up.railway.app/stripe/confirm';
   var THANK_YOU = store === 'av'
     ? 'https://www.alluvi.es/thank-you.html?o=' + encodeURIComponent(order)
     : 'https://www.retaset.com/' + (q.get('l') || 'en') + '/order/' + order + '/confirmed?pm=card';
@@ -176,9 +179,18 @@
 
     /* Customer just paid: hand them to the shop's own thank-you page. The
        receipt still renders underneath, so a copied link shows it. */
+    /* Settle straight from Stripe before handing over — webhook delivery lags,
+       and the shop page must not open on "awaiting payment". */
     if (fresh && !forwarded) {
       forwarded = true;
-      setTimeout(function () { location.replace(THANK_YOU); }, 700);
+      var jumped = false;
+      var go = function () { if (!jumped) { jumped = true; location.replace(THANK_YOU); } };
+      setTimeout(go, 3000);
+      fetch(CONFIRM, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ order_id: order }),
+      }).then(function (r) { return r.json(); }).then(go).catch(go);
     }
 
     /* Backed out of payment: show the receipt for a beat, then put them back
