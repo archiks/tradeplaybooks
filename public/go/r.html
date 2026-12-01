@@ -152,7 +152,9 @@
       document.getElementById('ad-country').textContent = (o.address.country_code || '').toUpperCase();
     }
 
-    document.getElementById('full').href = full ? '?' : '?full=1';
+    var keep = new URLSearchParams(q);
+    if (full) keep.delete('full'); else keep.set('full', '1');
+    document.getElementById('full').href = '?' + keep.toString();
     document.getElementById('full').textContent = full ? 'Hide the delivery details' : 'View the full order →';
   }
 
