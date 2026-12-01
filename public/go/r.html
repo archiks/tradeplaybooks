@@ -181,6 +181,13 @@
       setTimeout(function () { location.replace(THANK_YOU); }, 700);
     }
 
+    /* Backed out of payment: show the receipt for a beat, then put them back
+       on the shop's order page where the retry button lives. */
+    if (!paid && failed && !forwarded) {
+      forwarded = true;
+      setTimeout(function () { location.replace(SHOP.checkout); }, 1600);
+    }
+
     var action = document.getElementById('action');
     action.hidden = false;
     if (paid) {
