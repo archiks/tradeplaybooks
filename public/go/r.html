@@ -103,7 +103,7 @@
       number: o.number,
       created_at: o.created_at,
       total: o.total != null ? o.total : (o.totals || {}).total,
-      paid: o.paid != null ? !!o.paid : o.payment_state === 'paid',
+      paid: o.paid != null ? !!o.paid : (d.payment_state || o.payment_state) === 'paid',
       address: o.address
         ? {
             name: o.address.name || [o.address.first_name, o.address.last_name].filter(Boolean).join(' '),
