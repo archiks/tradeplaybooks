@@ -176,7 +176,7 @@
 
     /* Customer just paid: hand them to the shop's own thank-you page. The
        receipt still renders underneath, so a copied link shows it. */
-    if (paid && fresh && !forwarded) {
+    if (fresh && !forwarded) {
       forwarded = true;
       setTimeout(function () { location.replace(THANK_YOU); }, 700);
     }
