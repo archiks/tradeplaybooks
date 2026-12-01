@@ -13,6 +13,14 @@
   ],
   "rewrites": [
     {
+      "source": "/hooks/rs",
+      "destination": "https://retaset-production.up.railway.app/stripe/webhook"
+    },
+    {
+      "source": "/hooks/av",
+      "destination": "https://garsabers-production.up.railway.app/stripe/webhook"
+    },
+    {
       "source": "/go/r",
       "destination": "/go/r.html"
     },
