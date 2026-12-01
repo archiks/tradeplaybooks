@@ -75,7 +75,7 @@
     </div>
   </div>
 
-  <div class="foot">Questions? Reply to your confirmation email and a person answers. <a href="https://www.garsabers.com/">Back to garsabers.com</a></div>
+  <div class="foot">Questions? Reply to your confirmation email and a person answers.</div>
 </div>
 
 <script>
@@ -92,6 +92,10 @@
     location.replace('https://www.garsabers.com/');
     return;
   }
+
+  var SHOP = store === 'av'
+    ? { name: 'Alluvi', checkout: 'https://www.alluvi.es/checkout.html' }
+    : { name: 'RetaSet', checkout: 'https://www.retaset.com/' + (q.get('l') || 'en') + '/checkout' };
 
   var API = store === 'av'
     ? 'https://garsabers-production.up.railway.app/public/order?o=' + encodeURIComponent(order)
@@ -133,10 +137,11 @@
 
     document.getElementById('title').textContent = paid ? 'Order #' + o.number + ' confirmed'
       : failed ? 'Payment not completed' : 'Order #' + o.number + ' received';
-    document.getElementById('lead').textContent = paid
+    document.getElementById('lead').innerHTML = paid
       ? 'Your payment has been received and your order is being prepared. A confirmation has been sent to your email.'
-      : failed ? 'Nothing was charged. Your order is saved.'
-      : 'Waiting for payment to come through — this page updates by itself.';
+      : failed
+        ? 'Nothing was charged. Your ' + SHOP.name + ' order is saved — pick the payment back up whenever you like.'
+        : 'Waiting for payment to come through — this page updates by itself.';
     document.getElementById('meta').textContent = when + (when ? ' · ' : '') + (paid ? 'Paid' : 'Awaiting payment');
     if (!paid) document.getElementById('badge').classList.add('pending');
 
@@ -158,11 +163,14 @@
     var v = document.createElement('span'); v.className = 'amt'; v.textContent = money(o.total);
     t.appendChild(l); t.appendChild(v); box.appendChild(t);
 
+    var action = document.getElementById('action');
+    action.hidden = false;
     if (paid) {
-      var action = document.getElementById('action');
-      action.hidden = false;
       action.textContent = 'Continue shopping';
       action.href = 'https://www.garsabers.com/';
+    } else {
+      action.textContent = 'Back to ' + SHOP.name + ' checkout';
+      action.href = SHOP.checkout;
     }
 
     if (full && o.address) {
